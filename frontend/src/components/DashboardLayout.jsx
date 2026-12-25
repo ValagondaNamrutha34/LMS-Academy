@@ -4,15 +4,26 @@ import { LogOut, Menu, X, ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from './Logo';
 
-export default function DashboardLayout({ title, subtitle, navItems, children }) {
+export default function DashboardLayout({ title, subtitle, navItems, theme, children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const resolvedTheme = theme || (
+    user?.role === 'ROLE_ADMIN' ? 'admin'
+      : user?.role === 'ROLE_FACULTY' ? 'faculty'
+        : 'student'
+  );
 
   const roleLabel =
     user?.role === 'ROLE_ADMIN' ? 'Administrator'
       : user?.role === 'ROLE_FACULTY' ? 'Faculty Instructor'
         : 'Student Learner';
+
+  const roleBadgeClass =
+    resolvedTheme === 'admin' ? 'badge-amber'
+      : resolvedTheme === 'faculty' ? 'badge-navy'
+        : 'badge-blue';
 
   const handleLogout = () => {
     logout();
@@ -20,7 +31,7 @@ export default function DashboardLayout({ title, subtitle, navItems, children })
   };
 
   return (
-    <div className="dashboard-shell">
+    <div className={`dashboard-shell theme-${resolvedTheme}`}>
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Link to="/"><Logo light /></Link>
@@ -95,7 +106,7 @@ export default function DashboardLayout({ title, subtitle, navItems, children })
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="badge badge-blue">{roleLabel}</span>
+            <span className={`badge ${roleBadgeClass}`}>{roleLabel}</span>
           </div>
         </header>
 
