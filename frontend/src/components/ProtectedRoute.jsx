@@ -11,7 +11,12 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   }
 
   if (!user) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    const roleHint = allowedRoles?.[0] === 'ROLE_ADMIN'
+      ? 'admin'
+      : allowedRoles?.[0] === 'ROLE_FACULTY'
+        ? 'faculty'
+        : 'student';
+    return <Navigate to={`/login?role=${roleHint}`} state={{ from: location.pathname }} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
