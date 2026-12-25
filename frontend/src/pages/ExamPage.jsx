@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Award, CheckCircle2, Clock, Send, XCircle, ArrowLeft } from 'lucide-react';
+import { Award, CheckCircle2, Clock, Download, Send, XCircle, ArrowLeft } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import Navbar from '../components/Navbar';
@@ -16,8 +16,22 @@ export default function ExamPage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [downloadingCert, setDownloadingCert] = useState(false);
   const [error, setError] = useState('');
   const autoSubmitted = useRef(false);
+
+  const handleClaimCertificate = async (courseId) => {
+    setDownloadingCert(true);
+    try {
+      const cert = await api.post(`/certificates/generate/${courseId}`);
+      await api.downloadBlob(`/certificates/${cert.id}/download`, `LMS-Academy-${cert.certificateCode}.pdf`);
+      showToast(`Certificate downloaded! ID: ${cert.certificateCode}`);
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setDownloadingCert(false);
+    }
+  };
 
   useEffect(() => {
     api.post(`/exams/take/${examId}`)
@@ -125,9 +139,14 @@ export default function ExamPage() {
             <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
               <Link to="/student/exams" className="btn btn-outline">View All Results</Link>
               {result.passed && (
-                <Link to="/student/certificates" className="btn btn-success">
-                  <Award size={17} /> Check Certificates
-                </Link>
+                <button
+                  type="button"
+                  disabled={downloadingCert}
+                  onClick={() => handleClaimCertificate(result.courseId)}
+                  className="btn btn-success"
+                >
+                  <Download size={17} /> {downloadingCert ? 'Generating PDF...' : 'Download PDF Certificate'}
+                </button>
               )}
               <Link to={`/learn/${result.courseId}`} className="btn btn-primary">Return to Course</Link>
             </div>

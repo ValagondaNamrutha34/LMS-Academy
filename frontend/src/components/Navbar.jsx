@@ -24,7 +24,7 @@ export default function Navbar() {
         <nav className="nav-links">
           <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Home</NavLink>
           <NavLink to="/courses" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Courses</NavLink>
-          <NavLink to="/verify-certificate" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Verify Certificate</NavLink>
+          <NavLink to="/certificates" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Certificates</NavLink>
         </nav>
 
         <div className="nav-actions">
@@ -60,7 +60,7 @@ export default function Navbar() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <Link to="/" className="nav-link" onClick={() => setOpen(false)}>Home</Link>
             <Link to="/courses" className="nav-link" onClick={() => setOpen(false)}>Courses</Link>
-            <Link to="/verify-certificate" className="nav-link" onClick={() => setOpen(false)}>Verify Certificate</Link>
+            <Link to="/certificates" className="nav-link" onClick={() => setOpen(false)}>Certificates</Link>
           </div>
         </div>
       )}

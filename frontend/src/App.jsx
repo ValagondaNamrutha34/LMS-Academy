@@ -44,6 +44,7 @@ export default function App() {
             <Route path="/courses/:id" element={<CourseDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/certificates" element={<CertificateVerifyPage />} />
             <Route path="/verify-certificate" element={<CertificateVerifyPage />} />
 
             {/* Student Protected */}
