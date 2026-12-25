@@ -115,62 +115,103 @@ public class CertificateService {
 
     private byte[] renderCertificatePdf(Certificate cert) {
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Document doc = new Document(PageSize.A4.rotate(), 40, 40, 36, 36);
+            Document doc = new Document(PageSize.A4.rotate(), 56, 56, 48, 44);
             PdfWriter writer = PdfWriter.getInstance(doc, out);
             doc.open();
 
-            PdfContentByte cb = writer.getDirectContent();
+            // IMPORTANT: use getDirectContentUnder() so background & borders stay BEHIND all text
+            PdfContentByte cb = writer.getDirectContentUnder();
             float w = doc.getPageSize().getWidth();
             float h = doc.getPageSize().getHeight();
 
-            // Background tint
-            cb.setColorFill(new Color(250, 251, 255));
+            // Soft ivory-blue background tint
+            cb.setColorFill(new Color(250, 252, 255));
             cb.rectangle(0, 0, w, h);
             cb.fill();
 
-            // Top deep navy header bar
+            // Top & bottom deep navy accent bars
             cb.setColorFill(new Color(19, 27, 58));
-            cb.rectangle(0, h - 18, w, 18);
+            cb.rectangle(0, h - 20, w, 20);
+            cb.fill();
+            cb.rectangle(0, 0, w, 20);
             cb.fill();
 
-            // Bottom deep navy footer bar
-            cb.setColorFill(new Color(19, 27, 58));
-            cb.rectangle(0, 0, w, 18);
+            // Subtle gold thin trim next to navy bars
+            Color gold = new Color(217, 155, 38);
+            cb.setColorFill(gold);
+            cb.rectangle(0, h - 23, w, 3);
+            cb.fill();
+            cb.rectangle(0, 20, w, 3);
             cb.fill();
 
             // Outer navy border
             cb.setColorStroke(new Color(19, 27, 58));
-            cb.setLineWidth(3f);
-            cb.rectangle(26, 30, w - 52, h - 60);
+            cb.setLineWidth(2.6f);
+            cb.rectangle(30, 34, w - 60, h - 68);
             cb.stroke();
 
             // Inner cyan-blue accent border
             cb.setColorStroke(new Color(14, 165, 233));
             cb.setLineWidth(1.2f);
-            cb.rectangle(34, 38, w - 68, h - 76);
+            cb.rectangle(38, 42, w - 76, h - 84);
             cb.stroke();
 
-            // Decorative corner accents (gold)
-            Color gold = new Color(217, 155, 38);
+            // Gold corner ornaments
             cb.setColorFill(gold);
-            cb.rectangle(26, h - 42, 40, 4); cb.fill();
-            cb.rectangle(w - 66, h - 42, 40, 4); cb.fill();
-            cb.rectangle(26, 38, 40, 4); cb.fill();
-            cb.rectangle(w - 66, 38, 40, 4); cb.fill();
+            cb.rectangle(30, h - 46, 36, 4); cb.fill();
+            cb.rectangle(w - 66, h - 46, 36, 4); cb.fill();
+            cb.rectangle(30, 42, 36, 4); cb.fill();
+            cb.rectangle(w - 66, 42, 36, 4); cb.fill();
+
+            // Subtle gold crest seal in bottom-right above footer border
+            cb.setColorFill(new Color(254, 243, 199));
+            cb.circle(w - 92, 92, 26);
+            cb.fill();
+            cb.setColorStroke(gold);
+            cb.setLineWidth(1.6f);
+            cb.circle(w - 92, 92, 26);
+            cb.stroke();
+            cb.setLineWidth(0.8f);
+            cb.circle(w - 92, 92, 21);
+            cb.stroke();
+            cb.beginText();
+            cb.setFontAndSize(BaseFont.createFont(BaseFont.HELVETICA_BOLD, BaseFont.WINANSI, false), 6.5f);
+            cb.setColorFill(new Color(146, 64, 14));
+            cb.showTextAligned(Element.ALIGN_CENTER, "VERIFIED", w - 92, 94, 0);
+            cb.showTextAligned(Element.ALIGN_CENTER, "LMS", w - 92, 85, 0);
+            cb.endText();
 
             // Fonts
-            Font brandFont = new Font(Font.HELVETICA, 18, Font.BOLD, new Color(19, 27, 58));
-            Font tagFont = new Font(Font.HELVETICA, 9, Font.BOLD, new Color(14, 165, 233));
-            Font titleFont = new Font(Font.TIMES_ROMAN, 34, Font.BOLD, new Color(19, 27, 58));
-            Font subtitleFont = new Font(Font.HELVETICA, 12, Font.NORMAL, new Color(90, 100, 125));
-            Font nameFont = new Font(Font.TIMES_ROMAN, 30, Font.BOLDITALIC, new Color(37, 99, 235));
-            Font courseFont = new Font(Font.HELVETICA, 20, Font.BOLD, new Color(19, 27, 58));
-            Font bodyFont = new Font(Font.HELVETICA, 12, Font.NORMAL, new Color(70, 80, 105));
-            Font metaLabel = new Font(Font.HELVETICA, 9, Font.BOLD, new Color(120, 130, 155));
+            Font brandFont = new Font(Font.HELVETICA, 20, Font.BOLD, new Color(19, 27, 58));
+            Font tagFont = new Font(Font.HELVETICA, 9, Font.BOLD, new Color(14, 116, 144));
+            Font titleFont = new Font(Font.TIMES_ROMAN, 36, Font.BOLD, new Color(19, 27, 58));
+            Font subtitleFont = new Font(Font.HELVETICA, 12, Font.NORMAL, new Color(71, 85, 105));
+            Font nameFont = new Font(Font.TIMES_ROMAN, 32, Font.BOLDITALIC, new Color(37, 99, 235));
+            Font courseFont = new Font(Font.HELVETICA, 22, Font.BOLD, new Color(19, 27, 58));
+            Font bodyFont = new Font(Font.HELVETICA, 12, Font.NORMAL, new Color(71, 85, 105));
+            Font metaLabel = new Font(Font.HELVETICA, 8, Font.BOLD, new Color(100, 116, 139));
             Font metaValue = new Font(Font.HELVETICA, 11, Font.BOLD, new Color(19, 27, 58));
             Font codeFont = new Font(Font.COURIER, 10, Font.BOLD, new Color(14, 116, 144));
 
-            doc.add(new Paragraph(" ", new Font(Font.HELVETICA, 18)));
+            // Null-safe display strings
+            String studentFullName = cert.getStudent() != null && cert.getStudent().getUser() != null
+                    ? cert.getStudent().getUser().getFullName() : "Student";
+            String courseName = cert.getCourse() != null ? cert.getCourse().getTitle() : "Course";
+            String categoryName = cert.getCourse() != null && cert.getCourse().getCategory() != null
+                    ? cert.getCourse().getCategory().getName() : "Technology";
+            String difficulty = cert.getCourse() != null && cert.getCourse().getDifficulty() != null
+                    ? cert.getCourse().getDifficulty() : "All Levels";
+            String facultyName = cert.getCourse() != null && cert.getCourse().getFaculty() != null
+                    && cert.getCourse().getFaculty().getUser() != null
+                    ? cert.getCourse().getFaculty().getUser().getFullName()
+                    : "Director of Academics";
+            String dateStr = cert.getIssuedDate() != null
+                    ? cert.getIssuedDate().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"))
+                    : LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+
+            Paragraph spacerTop = new Paragraph(" ", new Font(Font.HELVETICA, 16));
+            spacerTop.setSpacingAfter(6);
+            doc.add(spacerTop);
 
             Paragraph brand = new Paragraph("LMS ACADEMY", brandFont);
             brand.setAlignment(Element.ALIGN_CENTER);
@@ -178,61 +219,60 @@ public class CertificateService {
 
             Paragraph tag = new Paragraph("CERTIFIED LEARNING & PROFESSIONAL DEVELOPMENT", tagFont);
             tag.setAlignment(Element.ALIGN_CENTER);
-            tag.setSpacingAfter(20);
+            tag.setSpacingBefore(3);
+            tag.setSpacingAfter(26);
             doc.add(tag);
 
             Paragraph title = new Paragraph("Certificate of Completion", titleFont);
             title.setAlignment(Element.ALIGN_CENTER);
-            title.setSpacingAfter(10);
+            title.setSpacingAfter(12);
             doc.add(title);
 
             Paragraph present = new Paragraph("This is proudly presented to", subtitleFont);
             present.setAlignment(Element.ALIGN_CENTER);
-            present.setSpacingAfter(12);
+            present.setSpacingAfter(10);
             doc.add(present);
 
-            Paragraph studentName = new Paragraph(cert.getStudent().getUser().getFullName(), nameFont);
-            studentName.setAlignment(Element.ALIGN_CENTER);
-            studentName.setSpacingAfter(8);
-            doc.add(studentName);
+            // Student name inside a centered single-cell table so the underline always aligns cleanly
+            PdfPTable nameTable = new PdfPTable(1);
+            nameTable.setWidthPercentage(64);
+            nameTable.setHorizontalAlignment(Element.ALIGN_CENTER);
+            PdfPCell nameCell = new PdfPCell(new Phrase(studentFullName, nameFont));
+            nameCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            nameCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            nameCell.setBorder(Rectangle.BOTTOM);
+            nameCell.setBorderColorBottom(new Color(14, 165, 233));
+            nameCell.setBorderWidthBottom(1.4f);
+            nameCell.setPaddingTop(6);
+            nameCell.setPaddingBottom(10);
+            nameTable.addCell(nameCell);
+            doc.add(nameTable);
 
-            // Underline under student name
-            cb.setColorStroke(new Color(203, 213, 225));
-            cb.setLineWidth(1f);
-            cb.moveTo(w / 2 - 170, h - 252);
-            cb.lineTo(w / 2 + 170, h - 252);
-            cb.stroke();
-
-            Paragraph desc = new Paragraph("for successfully completing all required modules, video lessons, and passing the final examination for", bodyFont);
+            Paragraph desc = new Paragraph(
+                    "for successfully completing all required modules, video lessons, and passing the final examination for",
+                    bodyFont);
             desc.setAlignment(Element.ALIGN_CENTER);
-            desc.setSpacingBefore(14);
+            desc.setSpacingBefore(22);
             desc.setSpacingAfter(12);
             doc.add(desc);
 
-            Paragraph courseTitle = new Paragraph(cert.getCourse().getTitle(), courseFont);
+            Paragraph courseTitle = new Paragraph(courseName, courseFont);
             courseTitle.setAlignment(Element.ALIGN_CENTER);
-            courseTitle.setSpacingAfter(8);
+            courseTitle.setSpacingAfter(10);
             doc.add(courseTitle);
 
             String scoreText = String.format("Category: %s   |   Difficulty: %s   |   Final Exam Score: %.1f%%",
-                    cert.getCourse().getCategory().getName(),
-                    cert.getCourse().getDifficulty(),
-                    cert.getFinalScorePercent());
+                    categoryName, difficulty, cert.getFinalScorePercent());
             Paragraph score = new Paragraph(scoreText, subtitleFont);
             score.setAlignment(Element.ALIGN_CENTER);
-            score.setSpacingAfter(34);
+            score.setSpacingAfter(30);
             doc.add(score);
 
             // Signature & metadata table
             PdfPTable table = new PdfPTable(3);
-            table.setWidthPercentage(86);
+            table.setWidthPercentage(84);
             table.setHorizontalAlignment(Element.ALIGN_CENTER);
-            table.setWidths(new float[]{1.2f, 1.2f, 1.2f});
-
-            String facultyName = cert.getCourse().getFaculty() != null
-                    ? cert.getCourse().getFaculty().getUser().getFullName()
-                    : "Director of Academics";
-            String dateStr = cert.getIssuedDate().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+            table.setWidths(new float[]{1.2f, 1.3f, 1.2f});
 
             table.addCell(metaCell(dateStr, "DATE OF COMPLETION", metaValue, metaLabel));
             table.addCell(metaCell(cert.getCertificateCode(), "CERTIFICATE ID", codeFont, metaLabel));
@@ -241,10 +281,10 @@ public class CertificateService {
             doc.add(table);
 
             Paragraph footer = new Paragraph(
-                    "Verify authenticity at LMS Academy Portal using Certificate ID: " + cert.getCertificateCode(),
-                    new Font(Font.HELVETICA, 8, Font.ITALIC, new Color(130, 140, 160)));
+                    "Verify authenticity at LMS Academy Portal (/verify-certificate) using Certificate ID: " + cert.getCertificateCode(),
+                    new Font(Font.HELVETICA, 8, Font.ITALIC, new Color(100, 116, 139)));
             footer.setAlignment(Element.ALIGN_CENTER);
-            footer.setSpacingBefore(30);
+            footer.setSpacingBefore(18);
             doc.add(footer);
 
             doc.close();
